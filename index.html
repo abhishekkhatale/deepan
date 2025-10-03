@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Heart - For Hritu</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      background: #fff;
+      overflow: hidden;
+    }
+    .game, .message-section, .emoji-rain {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background: #fff;
+    }
+    .letter {
+      position: absolute;
+      font-size: 2rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: #ff4d6d;
+      user-select: none;
+    }
+    .floating-heart {
+      position: absolute;
+      color: #ff4d6d;
+      animation: floatUp 4s linear infinite;
+      font-size: 1.5rem;
+      pointer-events: none;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(100vh); opacity: 1; }
+      100% { transform: translateY(-10vh); opacity: 0; }
+    }
+    .emoji {
+      position: absolute;
+      font-size: 2rem;
+      animation: pop 1s ease forwards;
+    }
+    @keyframes pop {
+      0% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(1); opacity: 0; }
+    }
+    .line {
+      opacity: 0;
+      font-size: 1.2rem;
+      text-align: center;
+      margin: 10px;
+      animation: fadeIn 2s ease forwards;
+    }
+    .small {
+      font-size: 1rem;
+    }
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+    .left {
+      align-self: flex-start;
+      padding-left: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="game" id="game">
+    <h2 id="prompt">Select - M</h2>
+  </div>  
+  <div class="emoji-rain" id="emojiRain" style="display:none;"></div>  
+  <div class="message-section" id="message" style="display:none; flex-direction: column;"></div>  
+
+  <script>
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const sequence = ["M", "Y", "H", "E", "A", "R", "T"];
+    let index = 0;
+    let game = document.getElementById("game");
+    let prompt = document.getElementById("prompt");
+
+    function spawnLetter(char, isCorrect) {
+      const el = document.createElement("div");
+      el.className = "letter";
+      el.innerText = char;
+      el.style.top = Math.random() * 80 + "vh";
+      el.style.left = Math.random() * 90 + "vw";
+      game.appendChild(el);
+
+      let dx = (Math.random() - 0.5) * 1.5;
+      let dy = (Math.random() - 0.5) * 1.5;
+
+      function move() {
+        let top = parseFloat(el.style.top);
+        let left = parseFloat(el.style.left);
+        top += dy;
+        left += dx;
+        if (top < 0 || top > 95) dy *= -1;
+        if (left < 0 || left > 95) dx *= -1;
+        el.style.top = top + "vh";
+        el.style.left = left + "vw";
+      }
+
+      const interval = setInterval(move, 50);
+
+      el.onclick = () => {
+        if (isCorrect) {
+          clearInterval(interval);
+          Array.from(document.getElementsByClassName("letter")).forEach(l => l.remove());
+          index++;
+          if (index === sequence.length) return startEmojiRain();
+          prompt.innerText = `Select - ${sequence[index]}`;
+          spawnLetters();
+        }
+      };
+    }
+
+    function spawnLetters() {
+      const correct = sequence[index];
+      const used = new Set([correct]);
+      spawnLetter(correct, true);
+      while (used.size < 10) {
+        const rand = letters[Math.floor(Math.random() * letters.length)];
+        if (!used.has(rand)) {
+          spawnLetter(rand, false);
+          used.add(rand);
+        }
+      }
+    }
+
+    spawnLetters();
+
+    function startEmojiRain() {
+      game.style.display = "none";
+      const rain = document.getElementById("emojiRain");
+      rain.style.display = "flex";
+      const emojis = ["❤️", "💐", "🫂"];
+      let interval = setInterval(() => {
+        const emoji = document.createElement("div");
+        emoji.className = "emoji";
+        emoji.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+        emoji.style.top = Math.random() * 100 + "vh";
+        emoji.style.left = Math.random() * 100 + "vw";
+        rain.appendChild(emoji);
+        setTimeout(() => emoji.remove(), 1000);
+      }, 200);
+      setTimeout(() => {
+        clearInterval(interval);
+        rain.style.display = "none";
+        showMessage();
+      }, 10000);
+    }
+
+    function showMessage() {
+      const container = document.getElementById("message");
+      container.style.display = "flex";
+      setInterval(() => {
+        const heart = document.createElement("div");
+        heart.className = "floating-heart";
+        heart.innerText = "❤️";
+        heart.style.left = Math.random() * 100 + "vw";
+        container.appendChild(heart);
+        setTimeout(() => heart.remove(), 4000);
+      }, 300);
+
+      const lines = [
+        { text: "Hello Hritu,", class: "left" },
+        { text: "My Heart and My everything," },
+        { text: "Happy Friendship Day to my Bestest Friend❤️❤️🫂🥹." },
+        { text: "The friendship I'll cherish for lifetime🧿🫂❤️." },
+        { text: "Thank you for staying with me, don't ever leave me please🥹🥹🧿🧿❤️." },
+        { text: "I love you with my whole heart and will always love you❤️❤️🫂🫂❤️." },
+        { text: "I hope that everyone gets a friend like you, but not you😤, you're mine, I'm possessive about you😤😤❤️🫂." },
+        { text: "(I am still angry with you though😒)", class: "small" },
+      ];
+
+      lines.forEach((line, i) => {
+        setTimeout(() => {
+          const el = document.createElement("div");
+          el.className = "line";
+          if (line.class) el.classList.add(line.class);
+          el.style.animationDelay = "0s";
+          el.innerText = line.text;
+          container.appendChild(el);
+        }, i * 5000);
+      });
+    }
+  </script>
+</body>
+</html>
